@@ -4,7 +4,7 @@
 
 How should a generator choose its next batch given the rows it has already produced? We study product reviews under a time limit and weighted session tables under a fixed number of draws.
 
-REAL-Syn studies which synthetic observations to accept for estimation. This project asks which conditions to request *before* generating the next observations. The experiments here are independent of the REAL-Syn study.
+[REAL-Syn](https://github.com/ztstat/REAL-Syn) studies which synthetic observations to accept for downstream estimation. BudgetedTabular extends this idea to the generation process, using feedback from previously generated samples to guide what to generate next under a fixed budget.
 
 ## Method
 
@@ -61,4 +61,4 @@ For a small CPU test without external data, run `python -m budgeted.tables.run -
 - Hu et al. [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685).
 - Qwen Team. [Qwen2.5 Technical Report](https://arxiv.org/abs/2412.15115).
 - Cho et al. [Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation](https://arxiv.org/abs/1406.1078).
-- Tian et al. *Risk-guided Estimation-aware Acceptance for Learning with Synthetic Data* (REAL-Syn).
+- Tian et al. [Risk-guided Estimation-aware Acceptance for Learning with Synthetic Data](https://neurips.cc/virtual/2026/loc/sydney/poster/151392) (REAL-Syn). NeurIPS 2026.

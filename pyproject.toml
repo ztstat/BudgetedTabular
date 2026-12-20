@@ -24,7 +24,7 @@ budgeted = "budgeted.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["budgeted", "budgeted.*"]
-namespaces = false
+namespaces = true
 
 [tool.setuptools.package-data]
 budgeted = ["data/*.csv", "data/*.json"]
