@@ -60,7 +60,9 @@ def setup(x, task):
 
 def geometry(x, m):
     X, y = xy(x, m)
-    # H = source penalized Hessian. Left coordinates use H^{-1/2} up to rotation.
+    # REAL-Syn measures scores with the inverse score covariance V_p^{-1}.
+    # Here L @ L.T = H_R^{-1} is the inverse penalized Hessian, so
+    # ||g @ L||^2 = g @ H_R^{-1} @ g.T for a row gradient g.
     return (X * (X @ m["theta"] - y)[..., None] + m["pen"] @ m["theta"]) @ np.linalg.cholesky(
         m["ih"]
     )

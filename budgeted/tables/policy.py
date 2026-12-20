@@ -56,7 +56,8 @@ def proposals(x, m):
 
 
 def values(v, U, mode):
-    # For a new sample u, optimize on [current projection, u].
+    # The gain policy optimizes along the segment from v to u. Keeping the old
+    # weights proportional gives a lower bound on the gain from full reweighting.
     vv = (v * v).sum(1, keepdims=True)
     dot = v @ U.T
     a = vv - dot
@@ -69,6 +70,8 @@ def values(v, U, mode):
 
 def distribution(v, U, nn, w, types, arm):
     raw = values(v, U, arm)
+    # For the gain policy, 32 real neighbors approximate the expected gain
+    # under each request before the generator reveals the next batch.
     pred = raw[:, nn].mean(-1)
     if arm == "sign":
         # label-only feedback, full heterogeneous group order removed
@@ -76,6 +79,8 @@ def distribution(v, U, nn, w, types, arm):
         for k in [0, 1]:
             ix = y == k
             pred[:, ix] = (pred[:, ix] @ (w[ix] / w[ix].sum()))[:, None]
+    # Weight empirical frequencies by the fourth power of the estimates.
+    # Explore at the empirical frequencies 10% of the time, or always if gains vanish.
     norm = pred.max(1, keepdims=True)
     z = np.where(norm > 1.0e-11, pred / np.maximum(norm, 1.0e-15), 1.0) ** 4
     row = w * z

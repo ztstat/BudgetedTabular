@@ -58,9 +58,41 @@ Sakar and Kastro (2018), [Online Shoppers Purchasing Intention Dataset](https://
 
 A 56-unit GRU trains for 16 epochs per block. A request fixes purchase, month, visitor type and weekend, and constrains the product-page count to 0–9, 10–39 or 40 and above. Each prediction head samples a category or bin. Numeric values are drawn empirically within bins, so exact matches remain possible.
 
-For each generated row, evaluate the penalized gradient at the source ridge solution. [Choose nonnegative weights](budgeted/tables/geometry.py) summing to one to minimize the inverse-Hessian norm of their weighted mean. For each request, estimate the decrease in squared residual from adding a point using 32 neighboring training examples. Sample in proportion to empirical mass times the fourth power of estimated gain, mixing in 10% empirical exploration. Recompute after every four draws. All methods reweight the final rows identically, with at most 20 positive weights (19 observed).
+### Ridge target and gradient matching
 
-The swapped control (called `open` in the records) preserves each pair's request counts at every position. The 24-draw budget uses the prefix of the 40-draw trajectory. The targets are `log(1 + ProductRelated_Duration)` and `Revenue`. Each of the [eight blocks](budgeted/data/tables.json) contributes the mean of 100 trials. For duration at 40 draws, the mean paired MSE difference was −0.07852 versus swapping (95% t interval across blocks [−0.11340, −0.04365]) and −0.00192 versus linear feedback [−0.00890, 0.00507]. All blocks come from one dataset. The purchase MSE reduction versus swapping was 0.75%.
+We standardize features using the real training set $R$, clip them to $[-4,4]$ and add an unpenalized intercept to form $X_R$. With $n=|R|$ and $P=\operatorname{diag}(0,0.12,\ldots,0.12)$, the [ridge fit](budgeted/tables/geometry.py) satisfies
+
+$$
+H_R = X_R^\top X_R/n + P,\qquad
+\hat{\theta}_R = H_R^{-1}X_R^\top y_R/n.
+$$
+
+For a row $z=(x,y)$ in the same coordinates, $g(z)=x(x^\top\hat{\theta}_R-y)+P\hat{\theta}_R$. Since the weights sum to one, the penalty enters the weighted gradient exactly once. With $H_R^{-1}=LL^\top$, Problem A projects the origin onto the convex hull of the transformed gradients $L^\top g(z_i)$. The squared length of the residual $v$ is $D(S)$. All policies use this same final projection, with at most 20 positive weights (19 observed).
+
+### Conditional value and sampling
+
+The gain policy draws its first four requests with equal probability for each purchase label and empirical frequencies within labels. After each batch, [the sampler](budgeted/tables/run.py) recomputes $v$ using all generated rows. For a request $c$, the ideal one-draw value is the conditional expectation of $\Delta(Z;S)$ under the generator $Q(\cdot\mid c)$. Replacing full reweighting by the segment update gives
+
+$$
+G(c;S)=\mathbb{E}_{Z\sim Q(\cdot\mid c)}
+\left[\operatorname{Gain}(L^\top g(Z);v)\right].
+$$
+
+The [policy](budgeted/tables/policy.py) estimates $G(c;S)$ by averaging the gains of the 32 nearest real training rows. Distance sums mismatch penalties of 16, 1, 2, 1 and 4 for purchase, month, visitor type, weekend and product count bin, respectively. This mean $\widehat G_c$ is a proxy because the real and generated conditional distributions can differ.
+
+Let $p_c$ be the empirical training frequency of request $c$. The next four requests are sampled independently from
+
+$$
+\pi_c = 0.90\,\frac{p_c\,\widehat G_c^4}{\sum_d p_d\,\widehat G_d^4} + 0.10\,p_c.
+$$
+
+The fourth power emphasizes larger gains. The 10% exploration component follows the empirical distribution. For numerical stability, the policy divides the estimates by their maximum before taking powers. If the maximum is at most $10^{-11}$, it uses $\pi=p$. All four requests are chosen before the generator reveals their remaining fields.
+
+### Evaluation
+
+The swapped control (called `open` in the records) exchanges request sequences between paired runs of the gain policy. This preserves each pair's request counts at every position. Each run retains its own sampling noise.
+
+The 24-draw budget uses the prefix of the 40-draw trajectory. The targets are `log(1 + ProductRelated_Duration)` and `Revenue`. Each of the [eight blocks](budgeted/data/tables.json) contributes the mean of 100 trials. For duration at 40 draws, the mean paired MSE difference was −0.07852 versus swapping (95% t interval across blocks [−0.11340, −0.04365]) and −0.00192 versus linear feedback [−0.00890, 0.00507]. All blocks come from one dataset. The purchase MSE reduction versus swapping was 0.75%.
 
 A separate timing study uses different draws and measures generation and weighting for 100 tables at once.
 
