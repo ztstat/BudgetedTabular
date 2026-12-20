@@ -60,7 +60,7 @@ A 56-unit GRU trains for 16 epochs per block. A request fixes purchase, month, v
 
 ### Ridge target and gradient matching
 
-We standardize features using the real training set $R$, clip them to $[-4,4]$ and add an unpenalized intercept to form $X_R$. With $n=|R|$ and $P=\operatorname{diag}(0,0.12,\ldots,0.12)$, the [ridge fit](budgeted/tables/geometry.py) satisfies
+We standardize features using the real training set $R$, clip them to $[-4,4]$ and add an unpenalized intercept to form $X_R$. With $n=|R|$ and $P=\mathrm{diag}(0,0.12,\ldots,0.12)$, the [ridge fit](budgeted/tables/geometry.py) satisfies
 
 $$
 H_R = X_R^\top X_R/n + P,\qquad
@@ -75,7 +75,7 @@ The gain policy draws its first four requests with equal probability for each pu
 
 $$
 G(c;S)=\mathbb{E}_{Z\sim Q(\cdot\mid c)}
-\left[\operatorname{Gain}(L^\top g(Z);v)\right].
+\left[\mathrm{Gain}(L^\top g(Z);v)\right].
 $$
 
 The [policy](budgeted/tables/policy.py) estimates $G(c;S)$ by averaging the gains of the 32 nearest real training rows. Distance sums mismatch penalties of 16, 1, 2, 1 and 4 for purchase, month, visitor type, weekend and product count bin, respectively. This mean $\widehat G_c$ is a proxy because the real and generated conditional distributions can differ.

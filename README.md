@@ -43,11 +43,11 @@ Given the optimal weights from Problem A, how should we choose sampling probabil
 Write $H_R^{-1}=LL^\top$. Let $v=L^\top\sum_i w_i^* g_i$ be the current residual and $u=L^\top g(z)$ the candidate's transformed gradient. A cheaper [surrogate](budgeted/tables/policy.py) preserves the relative weights of existing rows and optimizes only the new row's temporary weight $\alpha$.
 
 $$
-\operatorname{Gain}(u;v) = \lVert v\rVert^2 -
+\mathrm{Gain}(u;v) = \lVert v\rVert^2 -
 \min_{0\le\alpha\le 1}\lVert(1-\alpha)v+\alpha u\rVert^2.
 $$
 
-For a known candidate, $0\le\operatorname{Gain}(u;v)\le\Delta(z;S)$. Setting $\alpha=0$ preserves the current objective, and full reweighting includes every point on this segment.
+For a known candidate, $0\le\mathrm{Gain}(u;v)\le\Delta(z;S)$. Setting $\alpha=0$ preserves the current objective, and full reweighting includes every point on this segment.
 
 Before generation, we approximate each condition's expected gain by the mean gain of its 32 nearest real training rows. Every four draws, the [policy](EXPERIMENTS.md#conditional-value-and-sampling) weights each condition's empirical frequency by the fourth power of its estimated gain, then mixes in 10% exploration from the empirical distribution. This feedback rule has no guarantee of global optimality.
 
