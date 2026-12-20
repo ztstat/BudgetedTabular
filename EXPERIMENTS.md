@@ -83,7 +83,7 @@ The [policy](budgeted/tables/policy.py) estimates $G(c;S)$ by averaging the gain
 Let $p_c$ be the empirical training frequency of request $c$. The next four requests are sampled independently from
 
 $$
-\pi_c = 0.90\,\frac{p_c\,\widehat G_c^4}{\sum_d p_d\,\widehat G_d^4} + 0.10\,p_c.
+\pi_c = 0.90 \frac{p_c \widehat G_c^4}{\sum_d p_d \widehat G_d^4} + 0.10 p_c.
 $$
 
 The fourth power emphasizes larger gains. The 10% exploration component follows the empirical distribution. For numerical stability, the policy divides the estimates by their maximum before taking powers. If the maximum is at most $10^{-11}$, it uses $\pi=p$. All four requests are chosen before the generator reveals their remaining fields.
