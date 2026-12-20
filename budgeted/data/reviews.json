@@ -1,0 +1,70 @@
+{
+  "base": "Qwen/Qwen2.5-0.5B-Instruct",
+  "commit": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "config_sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+  "data_repo": "chibifire/kaggle-womens-ecom-clothing-reviews",
+  "data_rev": "e84927fc6858015e012e01b252065d428e381def",
+  "data_sha256": "2350fc698612b568149115425014a94565ea46daa5d3e6136989876d8f4a1637",
+  "split": [
+    141,
+    143,
+    20271,
+    20272
+  ],
+  "sample_seed": 18027,
+  "sft_n": 2048,
+  "rating3_weight": 6,
+  "train_seeds": [
+    3911,
+    3917,
+    3923
+  ],
+  "batch_train": 8,
+  "lora_r": 8,
+  "alpha": 16,
+  "lr": 0.0005,
+  "dropout": 0,
+  "title": 12,
+  "body": 48,
+  "top_k": 50,
+  "temp": 0.9,
+  "min_words": 15,
+  "copy_n": 12,
+  "repeat_n": 4,
+  "batch": 32,
+  "calibration_batches": 4,
+  "calibration_seed": 151600,
+  "warm_seed": 110000,
+  "decode_seeds": [
+    41101,
+    41111,
+    41121,
+    41131,
+    41141,
+    41151,
+    41161,
+    41171,
+    41181
+  ],
+  "arms": [
+    "BP",
+    "DU",
+    "HS",
+    "DF",
+    "HU",
+    "DS",
+    "HF",
+    "DI"
+  ],
+  "budget_median_factor": 8.5,
+  "fixed_batches": 5,
+  "split_sizes": [
+    6604,
+    2696,
+    1617,
+    2165,
+    3109
+  ]
+}

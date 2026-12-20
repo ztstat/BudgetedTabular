@@ -1,0 +1,9 @@
+{
+  "shoppers": {
+    "title": "Online Shoppers Purchasing Intention Dataset",
+    "identifier": "https://doi.org/10.24432/C5F88Q",
+    "url": "https://archive.ics.uci.edu/static/public/468/online+shoppers+purchasing+intention+dataset.zip",
+    "sha256": "2972e6184d3ad7beaaa831d9fc2b059dc3ee29df69d1ec593c466a5cd8485d14"
+  },
+  "generation_config_sha256": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6"
+}
