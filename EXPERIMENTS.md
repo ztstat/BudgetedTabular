@@ -1,6 +1,32 @@
 # Experiment protocols
 
-Use a new output directory for each run. The commands below assume the [input files](README.md#data-preparation) have been prepared.
+Run commands from the repository root. Choose a new output directory for each independent run. The [data preparation guide](README.md#data-preparation) lists inputs for the archived experiments.
+
+## Fixed-budget reviews
+
+The four instruction-tuned checkpoints are pinned in [sources.py](budgeted/reviews/portfolio/sources.py). OLMo 2 was the prespecified alternative when Llama 3.1 8B weights were unavailable. The substitution preceded scoring. Models use native tokenizers and a common segmented prompt without a chat wrapper. The recommendation is supervised in training and supplied at generation. Legal classes and ages (18–99) are decoded over the model's token sequences. Twelve title slots and 48 body slots do not imply equal word counts or compute across tokenizers.
+
+One BF16 LoRA fit per model uses seed 3911, the same ordered sample of 2,048 rows (675 three-star), rank 8, alpha 16, no dropout, and the query, key, value and output projections. A separate one-step save/reload check precedes fresh initialization. The fit uses 256 AdamW updates of eight rows with the original learning-rate schedule. Training time covers updates and synchronization, excluding setup, checkpoint I/O and warm-up. Peak memory is PyTorch's maximum allocated memory during fitting. In the [timing table](results/summary.md), pilot time covers four calibration batches and online time sums the 45 evaluation batches per model, including allocation, generation and screening. Evaluation reloads and checks the saved adapter before merging.
+
+All policies use Direct requests and the same [screen](budgeted/reviews/screen.py). A frozen Qwen2.5 0.5B tokenizer truncates the real screening texts. Each trajectory starts with empty inventory and its own duplicate set. DS and DF share a single 128-request uniform pilot per model. DU uses no pilot. The pilot and warm-up supply no delivered rows. For each decoding seed (41101, 41111, 41121), the three policies use the same batch random streams, keyed by 100 times the seed plus the zero-based batch index. The allocator sees outcomes only after the entire batch of 32 has been screened. Five batches give one Q@160. Relative change divides the difference of the mean yields by mean DS yield, with NA for a zero denominator. One fit cannot measure variation across training seeds.
+
+### Run one model
+
+The fixed-budget runs used Python 3.12.4, PyTorch 2.8.0+cu128, CUDA 12.8 and a single NVIDIA L40S. Use a BF16-capable GPU with a compatible CUDA build of PyTorch.
+
+Review the applicable model and dataset terms before fetching inputs. The input command also downloads the archived 0.5B base. Skip that command if the verified Parquet file is already at `../inputs/reviews.parquet`. The `--metadata` step supplies the shared screening tokenizer. The next command checks the pinned revision, metadata, shard index and weight digests for Qwen2.5 7B. Training uses local files only.
+
+```bash
+python -m pip install ".[reviews]"
+python -B -m budgeted.inputs reviews --dir ../inputs --download
+python -B -m budgeted.reviews.portfolio.sources q05 --root ../models --metadata
+python -B -m budgeted.reviews.portfolio.sources q7 --root ../models
+python -B -m budgeted.reviews.portfolio.run q7 --models ../models --data ../inputs/reviews.parquet --out ../runs/q7
+```
+
+For another model, replace `q7` in the last two commands with `q05`, `m7` or `olmo`. Keep each fit in a fresh output directory outside the repository. Repeat the same run command after interruption to resume from the most recent saved update or complete trajectory. Resume only from your own trusted checkpoints. For memory-constrained fits, select `--micro 4 --checkpointing` before starting. Gradient accumulation weights each microbatch by supervised token count.
+
+Keep raw output private. After verification, only the aggregate `batches.csv` is needed for replay. Name it after the model key, for example `q7.csv`, in a separate batch folder. Use the [CPU reconstruction command](README.md#rebuild-the-review-results) with that folder as the `--batches` argument and a new directory such as `../replay` for `--out`. The historical experiments below use a different time budget and training replication scheme.
 
 ## Review generation
 
@@ -8,7 +34,7 @@ Use a new output directory for each run. The commands below assume the [input fi
 
 The [model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) specifies Apache 2.0. The [original dataset](https://www.kaggle.com/nicapotato/womens-ecommerce-clothing-reviews) and [Parquet mirror](https://huggingface.co/datasets/chibifire/kaggle-womens-ecom-clothing-reviews) list CC0. See [model and dataset revisions](budgeted/data/reviews.json) and [file digests](budgeted/data/sources.json).
 
-Training requires BF16 on CUDA. The following commands use the PyTorch build tested on an RTX 4060 Laptop GPU.
+The archived 17.5 s review experiment used Python 3.13.7 on an RTX 4060 Laptop GPU. The commands below select the CUDA 12.6 build of PyTorch 2.8.0. Training requires BF16 on CUDA.
 
 ```bash
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126
